@@ -22,5 +22,7 @@ public class Maintenance {
     private LocalDate dateFin;
     private String description;
     @ManyToOne
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     Vehicule vehicule;
 }

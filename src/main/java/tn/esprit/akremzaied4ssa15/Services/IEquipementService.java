@@ -8,5 +8,6 @@ public interface IEquipementService {
     Equipement update(Equipement equipement);
     void delete(Long id);
     Equipement getById(Long id);
+    Equipement getEquipementById(Long id);
     List<Equipement> getAll();
 }

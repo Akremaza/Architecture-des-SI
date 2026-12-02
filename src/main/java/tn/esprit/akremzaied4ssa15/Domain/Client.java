@@ -1,5 +1,6 @@
 package tn.esprit.akremzaied4ssa15.Domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -26,5 +27,8 @@ public class Client {
     private String numPermis;
     private LocalDate dateInscription;
     @OneToMany(mappedBy = "client")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @JsonIgnore
     List<Reservation> reservations;
 }

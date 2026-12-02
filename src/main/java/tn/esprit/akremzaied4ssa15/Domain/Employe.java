@@ -22,5 +22,7 @@ public class Employe {
     @Enumerated(EnumType.STRING)
     private RoleEmploye role;
     @ManyToOne
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     Agence agence;
 }

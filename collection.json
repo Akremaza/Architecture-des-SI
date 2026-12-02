@@ -1,0 +1,29 @@
+﻿{
+  "info": {
+    "name": "API Gestion Location - akremzaied4SSA15",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [ { "key": "baseUrl", "value": "http://localhost:8085/api" } ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test('Status 200', () => pm.response.to.have.status(200));",
+          "pm.test('Réponse JSON', () => pm.response.to.be.json);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    { "name": "Get All Agences",      "request": { "method": "GET", "url": "{{baseUrl}}/agence" } },
+    { "name": "Get All Clients",      "request": { "method": "GET", "url": "{{baseUrl}}/client" } },
+    { "name": "Get All Contrats",     "request": { "method": "GET", "url": "{{baseUrl}}/contrat" } },
+    { "name": "Get All Employes",     "request": { "method": "GET", "url": "{{baseUrl}}/employe" } },
+    { "name": "Get All Equipements",  "request": { "method": "GET", "url": "{{baseUrl}}/equipement" } },
+    { "name": "Get All Maintenances", "request": { "method": "GET", "url": "{{baseUrl}}/maintenance" } },
+    { "name": "Get All Paiements",    "request": { "method": "GET", "url": "{{baseUrl}}/paiement" } },
+    { "name": "Get All Reservations", "request": { "method": "GET", "url": "{{baseUrl}}/reservation" } },
+    { "name": "Get All Vehicules",    "request": { "method": "GET", "url": "{{baseUrl}}/vehicules" } }
+  ]
+}

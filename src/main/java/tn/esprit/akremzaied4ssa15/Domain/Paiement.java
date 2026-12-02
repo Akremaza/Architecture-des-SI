@@ -22,5 +22,7 @@ public class Paiement {
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
     @ManyToOne
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     Contrat contrat;
 }
