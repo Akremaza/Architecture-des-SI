@@ -5,13 +5,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.akremzaied4ssa15.Domain.Agence;
+import tn.esprit.akremzaied4ssa15.Domain.CategorieVehicule;
 import tn.esprit.akremzaied4ssa15.Domain.Equipement;
 import tn.esprit.akremzaied4ssa15.Domain.Vehicule;
 import tn.esprit.akremzaied4ssa15.Exceptions.ResourceNotFoundException;
+import tn.esprit.akremzaied4ssa15.Web.Controller.Dto.VehiculeMapperDto;
 import tn.esprit.akremzaied4ssa15.Repositories.IAgenceRepository;
 import tn.esprit.akremzaied4ssa15.Repositories.IVehiculeRepository;
+import tn.esprit.akremzaied4ssa15.Web.Controller.Dto.VehiculeRequestDto;
 import tn.esprit.akremzaied4ssa15.Web.Controller.Dto.VehiculeResponseDto;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,10 +27,11 @@ public class VehiculeService implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementService equipementService;
+    private final VehiculeMapperDto vehiculeMapperDto;
 
     @Override
-    public VehiculeResponseDto createVehicule(Vehicule vehicule) {
-        vehicule.setIdVehicule(null); // l'id est généré automatiquement par la base
+    public VehiculeResponseDto createVehicule(VehiculeRequestDto vehiculeRequestDto) {
+        Vehicule vehicule = vehiculeMapperDto.toEntity(vehiculeRequestDto); // DTO -> entité (id = null)
         return toDto(vehiculeRepository.save(vehicule));
     }
 
@@ -136,17 +141,25 @@ public class VehiculeService implements IVehiculeService {
 
     @Override
     public VehiculeResponseDto toDto(Vehicule vehicule) {
-        VehiculeResponseDto dto = new VehiculeResponseDto();
-        dto.setId(vehicule.getIdVehicule());
-        dto.setImmatriculation(vehicule.getImmatriculation());
-        dto.setMarque(vehicule.getMarque());
-        dto.setModele(vehicule.getModele());
-        dto.setCategorie(vehicule.getCategorie());
-        dto.setTarifJournalier(vehicule.getTarifJournalier());
-        if (vehicule.getAgence() != null) {
-            dto.setNomAgence(vehicule.getAgence().getNom());
-        }
-        return dto;
+        // la conversion est déléguée au mapper MapStruct (VehiculeMapperDtoImpl généré)
+        return vehiculeMapperDto.toDto(vehicule);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculeByCategorie(CategorieVehicule categorie) {
+        return vehiculeRepository.findByCategorie(categorie);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculeByCategorieAndTarif(CategorieVehicule categorie, BigDecimal minTarif, BigDecimal maxTarif) {
+        // Between est inclusif : minTarif <= tarifJournalier <= maxTarif
+        return vehiculeRepository.findAllByCategorieAndTarifJournalierIsBetween(categorie, minTarif, maxTarif);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculeByCategorieAndNomAgence(CategorieVehicule categorie, String nomAgence) {
+        // Agence_Nom : Spring Data fait la jointure vehicule.agence et filtre sur agence.nom
+        return vehiculeRepository.findAllByCategorieAndAgence_Nom(categorie, nomAgence);
     }
 }
 

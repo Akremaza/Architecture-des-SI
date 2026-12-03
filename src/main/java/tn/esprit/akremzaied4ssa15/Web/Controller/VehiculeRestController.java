@@ -2,12 +2,16 @@ package tn.esprit.akremzaied4ssa15.Web.Controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.akremzaied4ssa15.Domain.CategorieVehicule;
 import tn.esprit.akremzaied4ssa15.Domain.Vehicule;
 import tn.esprit.akremzaied4ssa15.Services.IVehiculeService;
+import tn.esprit.akremzaied4ssa15.Web.Controller.Dto.VehiculeRequestDto;
 import tn.esprit.akremzaied4ssa15.Web.Controller.Dto.VehiculeResponseDto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "Gestion Vehicule")
@@ -18,10 +22,10 @@ public class VehiculeRestController {
 
     private final IVehiculeService vehiculeService;
 
-    @Operation(summary = "Ajouter un vehicule")
-    @PostMapping
-    public VehiculeResponseDto createVehicule(@RequestBody Vehicule vehicule){
-        return vehiculeService.createVehicule(vehicule);
+    @Operation(summary = "[DTO] Ajouter un vehicule (retourne VehiculeResponseDto)")
+    @PostMapping("/dto")
+    public VehiculeResponseDto createVehicule(@Valid @RequestBody VehiculeRequestDto vehiculeRequestDto){
+        return vehiculeService.createVehicule(vehiculeRequestDto);
     }
 
     @Operation(summary = "Recuperer un vehicule par son id")
@@ -30,10 +34,37 @@ public class VehiculeRestController {
         return vehiculeService.getVehiculeById(id);
     }
 
+    @Operation(summary = "Recuperer un vehicule DTO par son id")
+    @GetMapping("/dto/{id}")
+    public VehiculeResponseDto getVehiculeDtoById(@PathVariable Long id){
+        return vehiculeService.getVehiculeById(id);
+    }
+
     @Operation(summary = "Recuperer tous les vehicules")
     @GetMapping
     public List<Vehicule> getAllVehicules(){
         return vehiculeService.getAllVehicules();
+    }
+
+    @Operation(summary = "Recuperer les vehicules d'une categorie")
+    @GetMapping("/categorie/{categorie}")
+    public List<Vehicule> getVehiculeByCategorie(@PathVariable CategorieVehicule categorie){
+        return vehiculeService.getVehiculeByCategorie(categorie);
+    }
+
+    @Operation(summary = "Recuperer les vehicules d'une categorie dont le tarif est entre min et max")
+    @GetMapping("/categorie/{categorie}/tarif")
+    public List<Vehicule> getVehiculeByCategorieAndTarif(@PathVariable CategorieVehicule categorie,
+                                                         @RequestParam BigDecimal minTarif,
+                                                         @RequestParam BigDecimal maxTarif){
+        return vehiculeService.getVehiculeByCategorieAndTarif(categorie, minTarif, maxTarif);
+    }
+
+    @Operation(summary = "Recuperer les vehicules d'une categorie dans une agence (par nom d'agence)")
+    @GetMapping("/categorie/{categorie}/agence")
+    public List<Vehicule> getVehiculeByCategorieAndNomAgence(@PathVariable CategorieVehicule categorie,
+                                                             @RequestParam String nomAgence){
+        return vehiculeService.getVehiculeByCategorieAndNomAgence(categorie, nomAgence);
     }
 
     @Operation(summary = "Modifier un vehicule (id dans le body)")
